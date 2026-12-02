@@ -10,6 +10,8 @@ jobs:
       - name: Build and Publish
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          URL: https://github.com{{ github.repository }}.git
+          API: https://github.com{{ github.repository }}/releases
         run: |
           apt-get update
           apt-get install -y git bc bison flex make curl
@@ -19,9 +21,7 @@ jobs:
           apt-get install -y binutils-arm-linux-gnueabi
           ln -sf /usr/bin/python2.7 /usr/bin/python
           ln -sf /usr/bin/arm-linux-gnueabi-gcc-5 /usr/local/bin/arm-linux-gnueabi-gcc
-          A="amerjan-lab"
-          B="android_kernel_samsung_msm8974"
-          git clone --depth=1 -b cm-14.1 "https://github.com" k
+          git clone --depth=1 -b cm-14.1 "$URL" k
           cd k
           cp include/linux/compiler-gcc4.h include/linux/compiler-gcc5.h
           export ARCH=arm
@@ -30,7 +30,6 @@ jobs:
           make lineage_klte_pn547_defconfig
           make -j$(nproc) zImage-dtb
           TAG="v-$(date +%s)"
-          API="https://github.com"
           RES=$(curl -s -X POST -H "Authorization: token $TOKEN" "$API" -d "{\"tag_name\":\"$TAG\"}")
           UP=$(echo "$RES" | python -c "import sys,json; print(json.load(sys.stdin)['upload_url'].split('{')[0])")
           curl -s -X POST -H "Authorization: token $TOKEN" -H "Content-Type: application/octet-stream" --data-binary @arch/arm/boot/zImage-dtb "$UP?name=zImage-dtb"
