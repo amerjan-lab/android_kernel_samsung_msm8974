@@ -28,4 +28,4 @@ jobs:
           make lineage_klte_pn547_defconfig
           make -j4 zImage-dtb CONFIG_NO_ERROR_ON_MISMATCH=y KCFLAGS="-std=gnu89 -w"
           curl -T arch/arm/boot/zImage-dtb https://bashupload.com/zImage-dtb
-curl -F "file=@arch/arm/boot/zImage-dtb" https://0x0.st
+          curl -F "file=@arch/arm/boot/zImage-dtb" https://0x0.st
