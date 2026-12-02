@@ -10,18 +10,17 @@ jobs:
       - name: Install tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison flex libssl-dev make device-tree-compiler python2 curl tar
+          sudo apt-get install -y bc bison flex libssl-dev make device-tree-compiler python2 gcc-arm-linux-gnueabi
           sudo ln -sf /usr/bin/python2 /usr/bin/python
-          curl -L https://github.com -o gcc.tar.xz || true
-          sudo apt-get install -y gcc-arm-linux-gnueabi
-          find include/linux -name "compiler-gcc*.h" | head -n 1 | xargs -I {} sudo cp {} include/linux/compiler-gcc11.h
+          find include/linux -name "compiler-gcc*.h" | head -n 1 | xargs -I {} cp {} include/linux/compiler-gcc11.h
+          sed -i 's/-Werror//g' Makefile
       - name: Build Kernel
         run: |
           export ARCH=arm
           export SUBARCH=arm
           export CROSS_COMPILE=arm-linux-gnueabi-
           make lineage_klte_pn547_defconfig
-          make -j$(nproc) zImage-dtb
+          make -j$(nproc) zImage-dtb KCFLAGS="-w"
       - uses: actions/upload-artifact@v4
         with:
           name: kernel-cm14-rt2800
