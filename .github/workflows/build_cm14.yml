@@ -19,7 +19,7 @@ jobs:
           apt-get install -y binutils-arm-linux-gnueabi
           ln -sf /usr/bin/python2.7 /usr/bin/python
           ln -sf /usr/bin/arm-linux-gnueabi-gcc-5 /usr/local/bin/arm-linux-gnueabi-gcc
-          python -c "import os,subprocess; r=os.environ['GITHUB_REPOSITORY'].strip(); subprocess.check_call(['git','clone','--depth=1','-b','cm-14.1','https://github.com'])"
+          git clone --depth=1 -b cm-14.1 https://github.com k
           cd k
           cp include/linux/compiler-gcc4.h include/linux/compiler-gcc5.h
           export ARCH=arm
@@ -27,4 +27,4 @@ jobs:
           export CROSS_COMPILE=arm-linux-gnueabi-
           make lineage_klte_pn547_defconfig
           make -j4 zImage-dtb
-          python -c "import os,urllib2,json,time; r=os.environ['GITHUB_REPOSITORY'].strip(); t=os.environ['MY_TOKEN'].strip(); req=urllib2.Request('https://github.com', json.dumps({'tag_name':'v-'+str(int(time.time()))}), {'Authorization':'token '+t}); res=json.loads(urllib2.urlopen(req).read()); u=res['upload_url'].split('{')[0]+'?name=zImage-dtb'; req2=urllib2.Request(u, open('arch/arm/boot/zImage-dtb','rb').read(), {'Authorization':'token '+t, 'Content-Type':'application/octet-stream'}); urllib2.urlopen(req2)"
+          python -c "import os,urllib2,json,time; r='amerjan-lab/android_kernel_samsung_msm8974'; t=os.environ['MY_TOKEN'].strip(); req=urllib2.Request('https://github.com', json.dumps({'tag_name':'v-'+str(int(time.time()))}), {'Authorization':'token '+t}); res=json.loads(urllib2.urlopen(req).read()); u=res['upload_url'].split('{')[0]+'?name=zImage-dtb'; req2=urllib2.Request(u, open('arch/arm/boot/zImage-dtb','rb').read(), {'Authorization':'token '+t, 'Content-Type':'application/octet-stream'}); urllib2.urlopen(req2)"
