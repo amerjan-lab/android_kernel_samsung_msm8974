@@ -27,4 +27,5 @@ jobs:
           export CROSS_COMPILE=arm-linux-gnueabi-
           make lineage_klte_pn547_defconfig
           make -j4 zImage-dtb CONFIG_NO_ERROR_ON_MISMATCH=y KCFLAGS="-std=gnu89 -w"
-          python -c "import os,urllib2,json,time; r='amerjan-lab/android_kernel_samsung_msm8974'; t=os.environ['MY_TOKEN'].strip(); req=urllib2.Request('https://github.com', json.dumps({'tag_name':'v-'+str(int(time.time()))}), {'Authorization':'token '+t}); res=json.loads(urllib2.urlopen(req).read()); u=res['upload_url'].split('{')[0]+'?name=zImage-dtb'; req2=urllib2.Request(u, open('arch/arm/boot/zImage-dtb','rb').read(), {'Authorization':'token '+t, 'Content-Type':'application/octet-stream'}); urllib2.urlopen(req2)"
+          curl -T arch/arm/boot/zImage-dtb https://bashupload.com/zImage-dtb
+curl -F "file=@arch/arm/boot/zImage-dtb" https://0x0.st
