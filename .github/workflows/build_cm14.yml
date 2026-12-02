@@ -3,23 +3,25 @@ on: [workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-22.04
+    container: ubuntu:18.04
     steps:
       - uses: actions/checkout@v4
         with:
           ref: cm-14.1
-      - name: Install tools
+      - name: Install GCC 5 and tools
         run: |
-          sudo apt-get update
-          sudo apt-get install -y bc bison flex libssl-dev make device-tree-compiler python2 gcc-arm-linux-gnueabi
-          sudo ln -sf /usr/bin/python2 /usr/bin/python
-          find include/linux -name "compiler-gcc*.h" | head -n 1 | xargs -I {} cp {} include/linux/compiler-gcc11.h
+          apt-get update
+          apt-get install -y gcc-5-arm-linux-gnueabi binutils-arm-linux-gnueabi bc bison flex libssl-dev make device-tree-compiler python2.7
+          ln -sf /usr/bin/python2.7 /usr/bin/python
+          ln -sf /usr/bin/arm-linux-gnueabi-gcc-5 /usr/local/bin/arm-linux-gnueabi-gcc
+          find include/linux -name "compiler-gcc*.h" | head -n 1 | xargs -I {} cp {} include/linux/compiler-gcc5.h
       - name: Build Kernel
         run: |
           export ARCH=arm
           export SUBARCH=arm
           export CROSS_COMPILE=arm-linux-gnueabi-
           make lineage_klte_pn547_defconfig
-          make -j$(nproc) zImage-dtb KCFLAGS="-w -Wno-error -std=gnu89 -fcommon"
+          make -j$(nproc) zImage-dtb
       - uses: actions/upload-artifact@v4
         with:
           name: kernel-cm14-rt2800
