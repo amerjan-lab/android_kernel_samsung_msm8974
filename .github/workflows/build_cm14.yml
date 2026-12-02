@@ -13,7 +13,7 @@ jobs:
           sudo apt-get install -y bc bison flex libssl-dev make device-tree-compiler python2 gcc-arm-linux-gnueabi
           sudo ln -sf /usr/bin/python2 /usr/bin/python
           find include/linux -name "compiler-gcc*.h" | head -n 1 | xargs -I {} cp {} include/linux/compiler-gcc11.h
-          sed -i 's/-Werror//g' Makefile
+          sed -i 's/-Werror\b//g' Makefile
       - name: Build Kernel
         run: |
           export ARCH=arm
@@ -25,3 +25,4 @@ jobs:
         with:
           name: kernel-cm14-rt2800
           path: arch/arm/boot/zImage-dtb
+
