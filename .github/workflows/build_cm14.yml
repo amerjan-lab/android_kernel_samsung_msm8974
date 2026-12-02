@@ -1,1 +1,23 @@
+name: Build CM14 Kernel
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cm-14.1
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y gcc-arm-linux-gnueabi bc bison flex libssl-dev make device-tree-compiler
+      - name: Build Kernel
+        run: |
+          export ARCH=arm
+          export SUBARCH=arm
+          export CROSS_COMPILE=arm-linux-gnueabi-
+          make lineage_klte_pn547_defconfig
+          make -j$(nproc) zImage-dtb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kernel-cm14-rt2800
+          path: arch/arm/boot/zImage-dtb
 
