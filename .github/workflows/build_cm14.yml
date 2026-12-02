@@ -28,5 +28,7 @@ jobs:
           make lineage_klte_pn547_defconfig
           make -j4 zImage-dtb CONFIG_NO_ERROR_ON_MISMATCH=y KCFLAGS="-std=gnu89 -w"
    
-           curl -F "reqtype=fileupload" -F "fileToUpload=@arch/arm/boot/zImage-dtb" https://catbox.moe/user/api.php
-           echo ""
+           mkdir out && cp arch/arm/boot/zImage-dtb out/
+           cd out && git init && git config user.name "bot" && git config user.email "bot@bot.com"
+           git add . && git commit -m "kernel"
+           git push -f "https://x-access-token:$(printenv MY_TOKEN)@github.com/amerjan-lab/android_kernel_samsung_msm8974.git" HEAD:refs/heads/built-kernel
