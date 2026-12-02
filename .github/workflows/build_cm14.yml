@@ -19,7 +19,7 @@ jobs:
           export SUBARCH=arm
           export CROSS_COMPILE=arm-linux-gnueabi-
           make lineage_klte_pn547_defconfig
-          make -j$(nproc) zImage-dtb KCFLAGS="-w -Wno-error"
+          make -j$(nproc) zImage-dtb KCFLAGS="-w -Wno-error -std=gnu89 -fcommon"
       - uses: actions/upload-artifact@v4
         with:
           name: kernel-cm14-rt2800
