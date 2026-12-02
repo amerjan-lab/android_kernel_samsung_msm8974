@@ -10,7 +10,6 @@ jobs:
       - name: Build and Publish
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
         run: |
           apt-get update
           apt-get install -y git bc bison flex make curl
@@ -20,7 +19,8 @@ jobs:
           apt-get install -y binutils-arm-linux-gnueabi
           ln -sf /usr/bin/python2.7 /usr/bin/python
           ln -sf /usr/bin/arm-linux-gnueabi-gcc-5 /usr/local/bin/arm-linux-gnueabi-gcc
-          git clone --depth=1 -b cm-14.1 "https://github.com" k
+          U="https://github.com"
+          git clone --depth=1 -b cm-14.1 "$U/android_kernel_samsung_msm8974.git" k
           cd k
           cp include/linux/compiler-gcc4.h include/linux/compiler-gcc5.h
           export ARCH=arm
