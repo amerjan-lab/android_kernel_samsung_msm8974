@@ -1,14 +1,18 @@
 name: Build CM14 Kernel
 on: [workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-22.04
     container: ubuntu:18.04
     steps:
-      - name: Clone Kernel and Install GCC 5
+      - name: Build and Publish Kernel
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           apt-get update
-          apt-get install -y git gcc-5-arm-linux-gnueabi binutils-arm-linux-gnueabi bc bison flex libssl-dev make device-tree-compiler python2.7 ca-certificates
+          apt-get install -y git gcc-5-arm-linux-gnueabi binutils-arm-linux-gnueabi bc bison flex libssl-dev make device-tree-compiler python2.7 ca-certificates curl
           ln -sf /usr/bin/python2.7 /usr/bin/python
           ln -sf /usr/bin/arm-linux-gnueabi-gcc-5 /usr/local/bin/arm-linux-gnueabi-gcc
           git clone --depth=1 -b cm-14.1 https://github.com{{ github.repository }}.git kernel
@@ -19,7 +23,6 @@ jobs:
           export CROSS_COMPILE=arm-linux-gnueabi-
           make lineage_klte_pn547_defconfig
           make -j$(nproc) zImage-dtb
-      - uses: actions/upload-artifact@v3
-        with:
-          name: kernel-cm14-rt2800
-          path: kernel/arch/arm/boot/zImage-dtb
+          TAG="kernel-$(date +%s)"
+          UPLOAD_URL=$(curl -s -X POST -H "Authorization: token $GITHUB_TOKEN" -H "Accept: application/vnd.github.v3+json" "https://github.com{{ github.repository }}/releases" -d "{\"tag_name\":\"$TAG\",\"name\":\"CM14 RT2800 Kernel\"}" | python -c "import sys,json; print(json.load(sys.stdin)['upload_url'].split('{')[0])")
+          curl -s -X POST -H "Authorization: token $GITHUB_TOKEN" -H "Content-Type: application/octet-stream" --data-binary @arch/arm/boot/zImage-dtb "$UPLOAD_URL?name=zImage-dtb"
