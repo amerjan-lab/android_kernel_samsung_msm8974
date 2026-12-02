@@ -2,13 +2,16 @@ name: Build CM14 Kernel
 on: [workflow_dispatch]
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-20.04
     steps:
       - uses: actions/checkout@v4
         with:
           ref: cm-14.1
       - name: Install tools
-        run: sudo apt-get update && sudo apt-get install -y gcc-arm-linux-gnueabi bc bison flex libssl-dev make device-tree-compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-linux-gnueabi bc bison flex libssl-dev make device-tree-compiler python2
+          sudo ln -sf /usr/bin/python2 /usr/bin/python
       - name: Build Kernel
         run: |
           export ARCH=arm
@@ -20,4 +23,3 @@ jobs:
         with:
           name: kernel-cm14-rt2800
           path: arch/arm/boot/zImage-dtb
-
